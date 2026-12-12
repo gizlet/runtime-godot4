@@ -1,0 +1,23 @@
+id = "io.gizlet.runtime-godot4"
+name = "Godot 4 Runtime"
+version = "4.4.1"
+kind = "runtime"
+description = "Shared Godot 4.4.1 ARM64 runtime (GLES3, Wayland, X11, ALSA) for Gizlet OS PortMaster ports, compatible with Godot 4.2/4.3/4.4 PCK packages and linking Runtime 1 Mesa EGL/GLES, ALSA, udev, and glibc."
+color = "#478CBF"
+license = "MIT"
+runtime = 1
+
+[names]
+zh-CN = "Godot 4 运行时"
+
+[descriptions]
+zh-CN = "适用于 Gizlet OS PortMaster 移植游戏的共享 Godot 4.4.1 ARM64 运行时（GLES3、Wayland、X11、ALSA），兼容 Godot 4.2/4.3/4.4 导出包，复用 Runtime 1 的 Mesa EGL/GLES、ALSA、udev 与 glibc。"
+
+[links]
+website = "https://github.com/gizlet/runtime-godot4"
+
+[[packages]]
+target = "aarch64-unknown-linux-gnu"
+tier = "lite"
+rootfs = "runtime.sqfs"
+mount_names = ["godot_4.3.squashfs", "godot_4.2.squashfs", "godot_4.4.squashfs"]
