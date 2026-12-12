@@ -1,7 +1,8 @@
 #!/bin/sh
-# Packs the compiled Godot 4.3 binary, PortMaster compatibility symlinks,
-# non-Runtime-1 Wayland/X11 client helper libraries, and copyright notices
-# into a deterministic runtime.sqfs with zero duplicate Runtime 1 libraries.
+# Packs the compiled Godot 4.4.1 binary, PortMaster compatibility symlinks
+# (for godot_4.2 / godot_4.3 / godot_4.4 mount_names), non-Runtime-1 Wayland/X11
+# client helper libraries, and copyright notices into a deterministic
+# runtime.sqfs with zero duplicate Runtime 1 libraries.
 set -eu
 
 out=$1
@@ -18,7 +19,7 @@ mkdir -p \
     "$deb_unpack"
 
 tar -xzf /in/payload.tar.gz -C "$stage"
-install -m 0755 "$stage/bin/godot_4.3" "$root/godot_4.3"
+install -m 0755 "$stage/bin/godot_4.4" "$root/godot_4.4"
 
 # Unpack standalone non-Runtime-1 Wayland/X11 client helper packages (e.g.
 # libwayland-cursor, libwayland-egl, libxkbcommon, libXcursor/Xext/Xfixes/Xi/
@@ -45,7 +46,7 @@ done
 # Configure DT_RUNPATH (never legacy DT_RPATH) so LD_LIBRARY_PATH (Runtime 1)
 # always takes precedence while dlopen() and helper libs still resolve sibling
 # non-Runtime-1 libraries in $ORIGIN/lib when run standalone or via westonpack.
-patchelf --set-rpath '$ORIGIN/lib' "$root/godot_4.3"
+patchelf --set-rpath '$ORIGIN/lib' "$root/godot_4.4"
 for so in "$root"/lib/*.so*; do
     [ -f "$so" ] && [ ! -L "$so" ] || continue
     patchelf --set-rpath '$ORIGIN' "$so"
@@ -67,50 +68,54 @@ verify_runpath() {
     fi
 }
 
-verify_runpath "$root/godot_4.3" '$ORIGIN/lib'
+verify_runpath "$root/godot_4.4" '$ORIGIN/lib'
 for so in "$root"/lib/*.so*; do
     [ -f "$so" ] && [ ! -L "$so" ] || continue
     verify_runpath "$so" '$ORIGIN'
 done
 
-# PortMaster Godot 4 launch scripts mount godot_4.3.squashfs (or 4.2/4.4 alias)
-# at /tmp/godot (or $HOME/godot) and invoke godot43.aarch64, godot42.aarch64,
-# godot44.aarch64, godot_4.3, bin/godot4, bin/godot_4.3, etc.
+# PortMaster Godot 4 launch scripts mount godot_4.2.squashfs / godot_4.3.squashfs /
+# godot_4.4.squashfs at /tmp/godot (or $HOME/godot) and invoke godot44.aarch64,
+# godot441.aarch64, godot43.aarch64, godot42.aarch64, godot422.aarch64,
+# godot_4.4, godot_4.3, bin/godot4, bin/godot_4.3, bin/godot_4.4, etc.
 for name in \
+    godot44.aarch64 \
+    godot441.aarch64 \
     godot43.aarch64 \
     godot42.aarch64 \
     godot422.aarch64 \
-    godot44.aarch64 \
-    godot441.aarch64 \
+    godot_4.4.1 \
+    godot_4.3 \
     godot_4.2 \
     godot_4.2.2 \
-    godot_4.4 \
-    godot_4.4.1 \
+    godot_4.4.aarch64 \
     godot_4.3.aarch64 \
     godot_4.3_aarch64.elf \
     godot4 \
     godot4.aarch64 \
     godot; do
-    ln -s godot_4.3 "$root/$name"
+    ln -s godot_4.4 "$root/$name"
 done
 
 for name in \
     godot4 \
+    godot_4.4 \
     godot_4.3 \
+    godot_4.2 \
+    godot44.aarch64 \
+    godot441.aarch64 \
     godot43.aarch64 \
     godot42.aarch64 \
     godot422.aarch64 \
-    godot44.aarch64 \
-    godot441.aarch64 \
-    godot_4.2 \
-    godot_4.4 \
     godot4.aarch64 \
     godot; do
-    ln -s ../godot_4.3 "$root/bin/$name"
+    ln -s ../godot_4.4 "$root/bin/$name"
 done
-ln -s ../../godot_4.3 "$root/usr/bin/godot4"
-ln -s ../../godot_4.3 "$root/usr/bin/godot_4.3"
-ln -s ../../godot_4.3 "$root/usr/bin/godot43.aarch64"
+ln -s ../../godot_4.4 "$root/usr/bin/godot4"
+ln -s ../../godot_4.4 "$root/usr/bin/godot_4.4"
+ln -s ../../godot_4.4 "$root/usr/bin/godot_4.3"
+ln -s ../../godot_4.4 "$root/usr/bin/godot44.aarch64"
+ln -s ../../godot_4.4 "$root/usr/bin/godot43.aarch64"
 
 install -m 0644 "$stage/doc/godot.copyright" "$root/usr/share/doc/godot/copyright"
 install -m 0644 "$stage/doc/godot-COPYRIGHT.txt" "$root/usr/share/doc/godot/COPYRIGHT.txt"

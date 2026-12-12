@@ -28,11 +28,11 @@ engine_build(
     name = "godot4",
     cpus = 4,
     inputs = {
-        "@upstream//:godot-4.3-stable.tar.xz": "godot.tar.xz",
+        "@upstream//:godot-4.4.1-stable.tar.xz": "godot.tar.xz",
     },
     mem = 6144,
     mnemonic = "Godot4",
-    out = "godot-4.3-aarch64.tar.gz",
+    out = "godot-4.4.1-aarch64.tar.gz",
     root = ":forky-sysroot",
     script = "build_godot4.sh",
 )

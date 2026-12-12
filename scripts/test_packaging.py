@@ -68,15 +68,15 @@ class PackagingTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             out = Path(tmp) / "NOTICE.md"
             subprocess.run(
-                [sys.executable, str(PROJECT / "scripts/notice.py"), str(PROJECT), "4.3.0-dev.1", str(out)],
+                [sys.executable, str(PROJECT / "scripts/notice.py"), str(PROJECT), "4.4.1-dev.1", str(out)],
                 check=True,
             )
             text = out.read_text(encoding="utf-8")
-            self.assertIn("4.3-stable", text)
+            self.assertIn("4.4.1-stable", text)
             self.assertIn("20261208T000000Z", text)
             self.assertIn("libwayland-cursor0", text)
             self.assertIn("libxkbcommon0", text)
-            self.assertIn("io.gizlet.runtime-godot4-4.3.0-dev.1-source.tar", text)
+            self.assertIn("io.gizlet.runtime-godot4-4.4.1-dev.1-source.tar", text)
 
     def test_debian_locks_aligned_and_disjoint_from_runtime1(self) -> None:
         build_lock = json.loads((PROJECT / "debian/forky-build/packages.lock.json").read_text(encoding="utf-8"))

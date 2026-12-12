@@ -4,11 +4,13 @@
 #      zero absolute/broken symlinks, and expected PortMaster layout + notices.
 #   2. Unpacks Runtime 1 fixture and verifies 0 unresolved dynamic symbols AND
 #      strict resolution solely from Runtime 1 + runtime.sqfs/lib (zero sysroot
-#      fallback) for godot_4.3 and every bundled helper shared library.
+#      fallback) for godot_4.4 and every bundled helper shared library.
 #   3. Verifies non-root execution under UID 20001 / GID 20001 with
 #      PR_SET_NO_NEW_PRIVS=1 (--version, --help feature flags, PortMaster
-#      symlinks, and headless Godot 4.3 .pck + GDScript execution).
-#   4. Verifies zero orphan processes remain owned by UID 20001 on exit.
+#      symlinks).
+#   4. Generates Godot 4.2, 4.3, and 4.4 exported .pck files (format v2) and
+#      verifies headless GDScript execution across all three version aliases as
+#      UID 20001 + NoNewPrivileges, with zero orphan processes left on exit.
 set -eu
 
 sqfs=$1
@@ -48,22 +50,27 @@ broken_links=$(find "$rootfs" -type l ! -exec test -e {} \; -print)
 [ -z "$broken_links" ] || { echo "FAIL: broken symlinks in runtime.sqfs: $broken_links" >&2; exit 1; }
 
 for req in \
+    godot_4.4 \
+    godot_4.4.1 \
     godot_4.3 \
+    godot_4.2 \
+    godot44.aarch64 \
+    godot441.aarch64 \
     godot43.aarch64 \
     godot42.aarch64 \
     godot422.aarch64 \
-    godot44.aarch64 \
-    godot441.aarch64 \
-    godot_4.2 \
-    godot_4.4 \
     godot4 \
     godot \
     bin/godot4 \
+    bin/godot_4.4 \
     bin/godot_4.3 \
+    bin/godot_4.2 \
+    bin/godot44.aarch64 \
+    bin/godot441.aarch64 \
     bin/godot43.aarch64 \
     bin/godot42.aarch64 \
-    bin/godot44.aarch64 \
     usr/bin/godot4 \
+    usr/bin/godot_4.4 \
     usr/bin/godot_4.3 \
     lib/libwayland-cursor.so.0 \
     lib/libwayland-egl.so.1 \
@@ -120,15 +127,15 @@ check_ld_strict() {
     fi
 }
 
-check_ld_strict "$rootfs/godot_4.3"
-echo "godot_4.3 dynamic deps:"
-"$rt1/lib/ld-linux-aarch64.so.1" --inhibit-cache --library-path "$rt1/lib" --list "$rootfs/godot_4.3"
+check_ld_strict "$rootfs/godot_4.4"
+echo "godot_4.4 dynamic deps:"
+"$rt1/lib/ld-linux-aarch64.so.1" --inhibit-cache --library-path "$rt1/lib" --list "$rootfs/godot_4.4"
 
 for so in "$rootfs"/lib/*.so*; do
     [ -f "$so" ] && [ ! -L "$so" ] || continue
     check_ld_strict "$so"
 done
-echo "PASS: godot_4.3 and all bundled helper libraries resolve strictly from Runtime 1 + runtime.sqfs/lib"
+echo "PASS: godot_4.4 and all bundled helper libraries resolve strictly from Runtime 1 + runtime.sqfs/lib"
 
 # Also check all sowrap-loaded SONAMEs exist across Runtime 1 + runtime.sqfs/lib.
 for soname in \
@@ -202,11 +209,11 @@ run_rt1_unpriv() {
         "$rt1/lib/ld-linux-aarch64.so.1" --inhibit-cache --library-path "$rt1/lib" "$@"
 }
 
-ver_out=$(run_rt1_unpriv "$rootfs/godot_4.3" --version)
+ver_out=$(run_rt1_unpriv "$rootfs/godot_4.4" --version)
 echo "Godot 4 version: $ver_out"
-printf '%s\n' "$ver_out" | grep -q '^4\.3\.stable\.gizlet'
+printf '%s\n' "$ver_out" | grep -q '^4\.4\.1\.stable\.gizlet'
 
-help_out=$(run_rt1_unpriv "$rootfs/godot_4.3" --help)
+help_out=$(run_rt1_unpriv "$rootfs/godot_4.4" --help)
 for flag in --main-pack --headless --rendering-driver --display-driver --audio-driver; do
     printf '%s\n' "$help_out" | grep -q -- "$flag" || {
         echo "FAIL: --help missing $flag" >&2
@@ -222,16 +229,19 @@ done
 
 for alias_bin in \
     "$rootfs/bin/godot4" \
+    "$rootfs/bin/godot_4.4" \
     "$rootfs/bin/godot_4.3" \
+    "$rootfs/godot44.aarch64" \
+    "$rootfs/godot441.aarch64" \
     "$rootfs/godot43.aarch64" \
-    "$rootfs/godot42.aarch64" \
-    "$rootfs/godot44.aarch64"; do
-    run_rt1_unpriv "$alias_bin" --version | grep -q '^4\.3\.stable\.gizlet'
+    "$rootfs/godot42.aarch64"; do
+    run_rt1_unpriv "$alias_bin" --version | grep -q '^4\.4\.1\.stable\.gizlet'
 done
 
-echo "=== [4/4] Run minimal Godot 4.3 .pck headless GDScript smoke test as UID 20001 ==="
-python3 - "$work/smoke.pck" <<'PY'
+echo "=== [4/4] Run Godot 4.2, 4.3, and 4.4 .pck headless GDScript smoke tests as UID 20001 ==="
+python3 - "$work" <<'PY'
 import hashlib
+import os
 import struct
 import sys
 
@@ -241,78 +251,94 @@ def pad_len(n: int, align: int) -> int:
     rem = n % align
     return 0 if rem == 0 else align - rem
 
-files = [
-    (
-        "res://project.godot",
+def write_pck(out_path: str, major: int, minor: int, patch: int, label: str) -> None:
+    files = [
         (
-            b"; Engine configuration file.\n"
-            b"config_version=5\n\n"
-            b"[application]\n"
-            b'config/name="godot4-smoke"\n'
-            b'config/features=PackedStringArray("4.3", "GL Compatibility")\n'
+            "res://project.godot",
+            (
+                b"; Engine configuration file.\n"
+                b"config_version=5\n\n"
+                b"[application]\n"
+                + f'config/name="godot-{label}-smoke"\n'.encode("utf-8")
+                + f'config/features=PackedStringArray("{major}.{minor}", "GL Compatibility")\n'.encode("utf-8")
+            ),
         ),
-    ),
-    (
-        "res://main.gd",
         (
-            b"extends SceneTree\n"
-            b"func _init():\n"
-            b'    var ver = Engine.get_version_info()\n'
-            b'    print("GODOT4_PCK_HEADLESS_OK major=%d minor=%d os=%s" % [ver.major, ver.minor, OS.get_name()])\n'
-            b"    quit(0)\n"
+            "res://main.gd",
+            (
+                b"extends SceneTree\n"
+                b"func _init():\n"
+                b"    var ver = Engine.get_version_info()\n"
+                + f'    print("GODOT4_PCK_HEADLESS_OK pck={label} major=%d minor=%d patch=%d os=%s" % [ver.major, ver.minor, ver.patch, OS.get_name()])\n'.encode("utf-8")
+                + b"    quit(0)\n"
+            ),
         ),
-    ),
-]
+    ]
 
-entries = []
-ofs = 0
-for rel, data in files:
-    raw_path = rel.encode("utf-8")
-    path_padded = raw_path + b"\x00" * pad_len(len(raw_path), 4)
-    md5 = hashlib.md5(data).digest()
-    entries.append((path_padded, ofs, data, md5))
-    ofs += len(data) + pad_len(len(data), ALIGNMENT)
+    entries = []
+    ofs = 0
+    for rel, data in files:
+        raw_path = rel.encode("utf-8")
+        path_padded = raw_path + b"\x00" * pad_len(len(raw_path), 4)
+        md5 = hashlib.md5(data).digest()
+        entries.append((path_padded, ofs, data, md5))
+        ofs += len(data) + pad_len(len(data), ALIGNMENT)
 
-header = bytearray()
-header += b"GDPC"
-header += struct.pack("<IIIII", 2, 4, 3, 0, 0)  # format v2, 4.3.0, flags=0
-file_base_pos = len(header)
-header += struct.pack("<Q", 0)  # placeholder for file_base
-header += b"\x00" * 64  # reserved (16 * uint32)
-header += struct.pack("<I", len(entries))
-for path_padded, rel_ofs, data, md5 in entries:
-    header += struct.pack("<I", len(path_padded)) + path_padded
-    header += struct.pack("<QQ", rel_ofs, len(data)) + md5
-    header += struct.pack("<I", 0)  # file flags=0
+    header = bytearray()
+    header += b"GDPC"
+    header += struct.pack("<IIIII", 2, major, minor, patch, 0)  # format v2, version, flags=0
+    file_base_pos = len(header)
+    header += struct.pack("<Q", 0)  # placeholder for file_base
+    header += b"\x00" * 64  # reserved (16 * uint32)
+    header += struct.pack("<I", len(entries))
+    for path_padded, rel_ofs, data, md5 in entries:
+        header += struct.pack("<I", len(path_padded)) + path_padded
+        header += struct.pack("<QQ", rel_ofs, len(data)) + md5
+        header += struct.pack("<I", 0)  # file flags=0
 
-header += b"\x00" * pad_len(len(header), ALIGNMENT)
-file_base = len(header)
-struct.pack_into("<Q", header, file_base_pos, file_base)
+    header += b"\x00" * pad_len(len(header), ALIGNMENT)
+    file_base = len(header)
+    struct.pack_into("<Q", header, file_base_pos, file_base)
 
-payload = bytearray()
-for _, _, data, _ in entries:
-    payload += data
-    payload += b"\x00" * pad_len(len(data), ALIGNMENT)
+    payload = bytearray()
+    for _, _, data, _ in entries:
+        payload += data
+        payload += b"\x00" * pad_len(len(data), ALIGNMENT)
 
-with open(sys.argv[1], "wb") as fh:
-    fh.write(header)
-    fh.write(payload)
+    with open(out_path, "wb") as fh:
+        fh.write(header)
+        fh.write(payload)
+
+work = sys.argv[1]
+for major, minor, patch, label in ((4, 2, 2, "4.2"), (4, 3, 0, "4.3"), (4, 4, 1, "4.4")):
+    p = os.path.join(work, f"smoke_{label}.pck")
+    write_pck(p, major, minor, patch, label)
+    os.chmod(p, 0o644)
 PY
-chmod 0644 "$work/smoke.pck"
 
-for runner in "$rootfs/godot_4.3" "$rootfs/bin/godot4" "$rootfs/godot43.aarch64"; do
-    pck_out=$(run_rt1_unpriv "$runner" --headless --audio-driver Dummy --main-pack "$work/smoke.pck" -s res://main.gd --quit 2>&1) || {
-        echo "FAIL: headless .pck run failed for $runner:" >&2
+run_pck_case() {
+    runner=$1
+    label=$2
+    pck="$work/smoke_${label}.pck"
+    pck_out=$(run_rt1_unpriv "$runner" --headless --audio-driver Dummy --main-pack "$pck" -s res://main.gd --quit 2>&1) || {
+        echo "FAIL: headless .pck ($label) run failed for $runner:" >&2
         echo "$pck_out" >&2
         exit 1
     }
-    echo "=== headless .pck run ($runner) ==="
+    echo "=== headless .pck ($label) run ($runner) ==="
     echo "$pck_out"
-    printf '%s\n' "$pck_out" | grep -q 'GODOT4_PCK_HEADLESS_OK major=4 minor=3 os=Linux' || {
-        echo "FAIL: missing sentinel output from $runner" >&2
+    printf '%s\n' "$pck_out" | grep -q "GODOT4_PCK_HEADLESS_OK pck=${label} major=4 minor=4 patch=1 os=Linux" || {
+        echo "FAIL: missing sentinel output for pck=$label from $runner" >&2
         exit 1
     }
-done
+}
+
+run_pck_case "$rootfs/godot42.aarch64" 4.2
+run_pck_case "$rootfs/godot43.aarch64" 4.3
+run_pck_case "$rootfs/bin/godot_4.3" 4.3
+run_pck_case "$rootfs/godot44.aarch64" 4.4
+run_pck_case "$rootfs/godot441.aarch64" 4.4
+run_pck_case "$rootfs/bin/godot4" 4.4
 
 # Assert zero orphan processes remain owned by UID 20001.
 orphans=$(python3 - <<'PY'

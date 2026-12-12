@@ -2,15 +2,15 @@
 
 load("@gizlet_os//third_party:pinned_files.bzl", "pinned_files_extension")
 
-GODOT_VERSION = "4.3-stable"
-GODOT_ARCHIVE = "godot-4.3-stable.tar.xz"
-GODOT_URL = "https://github.com/godotengine/godot/releases/download/4.3-stable/" + GODOT_ARCHIVE
-GODOT_SHA256 = "751e55bfad8e04b846f9cf7b6eb80e058986a2cb1b103fc0fe6a4d8526a20e56"
+GODOT_VERSION = "4.4.1-stable"
+GODOT_ARCHIVE = "godot-4.4.1-stable.tar.xz"
+GODOT_URL = "https://github.com/godotengine/godot/releases/download/4.4.1-stable/" + GODOT_ARCHIVE
+GODOT_SHA256 = "ddbd6527cdb3ddb02910b383301a5c9117b1c33c777ef1c86d1b1eea43dcb651"
 
 upstream = pinned_files_extension(
     name = "upstream",
     files = {
         GODOT_ARCHIVE: [GODOT_URL, GODOT_SHA256],
     },
-    doc = "Provides SHA-256 pinned Godot 4.3-stable source archive.",
+    doc = "Provides SHA-256 pinned Godot 4.4.1-stable source archive.",
 )

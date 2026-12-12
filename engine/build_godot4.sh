@@ -1,8 +1,10 @@
 #!/bin/sh
-# Compiles Godot 4.3-stable ARM64 Linux export template (GLES3, Wayland, X11,
+# Compiles Godot 4.4.1-stable ARM64 Linux export template (GLES3, Wayland, X11,
 # ALSA/PulseAudio sowrap, udev) inside the Debian forky (20261208T000000Z)
 # sysroot, linking Runtime 1 glibc/libstdc++/libgcc_s and dynamically loading
 # Mesa EGL/GLES, Wayland, X11, ALSA, PulseAudio, and udev via sowrap.
+# Godot 4.4.1 uses PCK format v2 / GDScript tokenizer v100 and accepts 4.2,
+# 4.3, and 4.4 exported PCK packages.
 set -eu
 
 out=$1
@@ -19,7 +21,7 @@ export BUILD_NAME=gizlet
 
 cd /tmp/godot
 cpus=$(nproc 2>/dev/null || echo 4)
-echo "Building Godot 4.3-stable ARM64 template_release with $cpus jobs..."
+echo "Building Godot 4.4.1-stable ARM64 template_release with $cpus jobs..."
 
 scons -j"$cpus" \
     platform=linuxbsd \
@@ -72,12 +74,12 @@ fi
     exit 1
 }
 
-strip --strip-unneeded -o /tmp/stage/bin/godot_4.3 "$bin"
-chmod 0755 /tmp/stage/bin/godot_4.3
+strip --strip-unneeded -o /tmp/stage/bin/godot_4.4 "$bin"
+chmod 0755 /tmp/stage/bin/godot_4.4
 
-readelf -h /tmp/stage/bin/godot_4.3 | grep -q 'Machine:.*AArch64'
-echo "Godot 4.3 DT_NEEDED:"
-dynamic=$(readelf -dW /tmp/stage/bin/godot_4.3)
+readelf -h /tmp/stage/bin/godot_4.4 | grep -q 'Machine:.*AArch64'
+echo "Godot 4.4.1 DT_NEEDED:"
+dynamic=$(readelf -dW /tmp/stage/bin/godot_4.4)
 printf '%s\n' "$dynamic" | grep '(NEEDED)' || true
 
 needed=$(printf '%s\n' "$dynamic" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p')
@@ -85,7 +87,7 @@ for dep in $needed; do
     case "$dep" in
     libc.so.6|libm.so.6|libstdc++.so.6|libgcc_s.so.1|libdl.so.2|libpthread.so.0|librt.so.1|ld-linux-aarch64.so.1) ;;
     *)
-        echo "ERROR: unexpected DT_NEEDED $dep in godot_4.3" >&2
+        echo "ERROR: unexpected DT_NEEDED $dep in godot_4.4" >&2
         exit 1
         ;;
     esac

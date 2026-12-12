@@ -69,7 +69,7 @@ def main() -> None:
         "",
         "## Runtime 1 alignment & excluded libraries",
         "",
-        "`runtime.sqfs` ships the Godot 4.3 ARM64 export template binary (`godot_4.3`),",
+        "`runtime.sqfs` ships the Godot 4.4.1 ARM64 export template binary (`godot_4.4`),",
         "PortMaster compatibility symlinks, non-Runtime-1 Wayland/X11 client helper",
         "libraries listed below, and copyright notices. It excludes `libc6`,",
         "`ld-linux-aarch64.so.1`, `libstdc++6`, `libgcc_s`, Mesa (`libEGL*`, `libGLES*`,",

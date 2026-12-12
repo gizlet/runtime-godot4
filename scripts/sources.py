@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Collects pinned Godot 4.3, Debian helper/ABI sources, and packaging files into dist/sources/."""
+"""Collects pinned Godot 4.4.1, Debian helper/ABI sources, and packaging files into dist/sources/."""
 
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
