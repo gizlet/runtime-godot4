@@ -1,0 +1,87 @@
+{
+ "architecture": "arm64",
+ "packages": [
+  {
+   "name": "libwayland-cursor0",
+   "path": "pool/main/w/wayland/libwayland-cursor0_1.26.0-1_arm64.deb",
+   "sha256": "9c30b03da57786ca5722a7f0fd28e4700a46dab2f3db0b594bf49f55b4153598",
+   "size": 11512,
+   "standalone": true,
+   "version": "1.26.0-1"
+  },
+  {
+   "name": "libwayland-egl1",
+   "path": "pool/main/w/wayland/libwayland-egl1_1.26.0-1_arm64.deb",
+   "sha256": "cc5c696c29f95bd34c56cac2c04555cfc4528b368cc6f12393418c177dd180bc",
+   "size": 5824,
+   "standalone": true,
+   "version": "1.26.0-1"
+  },
+  {
+   "name": "libxcursor1",
+   "path": "pool/main/libx/libxcursor/libxcursor1_1.2.3-1+b2_arm64.deb",
+   "sha256": "33de6289905f14301eb7bb03cd7d81cb55007259e1d2db75d63cfd79d577f17e",
+   "size": 39340,
+   "standalone": true,
+   "version": "1:1.2.3-1+b2"
+  },
+  {
+   "name": "libxext6",
+   "path": "pool/main/libx/libxext/libxext6_1.3.4-1+b4_arm64.deb",
+   "sha256": "cf4196f69041c6cee2c3b162e4237108ad7a2f8c11987f5970ae3884c7d30a6c",
+   "size": 49044,
+   "standalone": true,
+   "version": "2:1.3.4-1+b4"
+  },
+  {
+   "name": "libxfixes3",
+   "path": "pool/main/libx/libxfixes/libxfixes3_6.0.0-2+b5_arm64.deb",
+   "sha256": "063888619588a7f277ba99dbff615fe1b27dca349960fcac5b43f85e6e1bc72f",
+   "size": 20364,
+   "standalone": true,
+   "version": "1:6.0.0-2+b5"
+  },
+  {
+   "name": "libxi6",
+   "path": "pool/main/libx/libxi/libxi6_1.8.4-1_arm64.deb",
+   "sha256": "bd3c574475d2c44e5e2745475708d51c12acefa97aa74f4593dff21fbacecad3",
+   "size": 88768,
+   "standalone": true,
+   "version": "2:1.8.4-1"
+  },
+  {
+   "name": "libxinerama1",
+   "path": "pool/main/libx/libxinerama/libxinerama1_1.1.4-3+b5_arm64.deb",
+   "sha256": "d12d609f71dc44e1fe3cc64681bda798687982111c79d8f5b3a96be448e04688",
+   "size": 15988,
+   "standalone": true,
+   "version": "2:1.1.4-3+b5"
+  },
+  {
+   "name": "libxkbcommon0",
+   "path": "pool/main/libx/libxkbcommon/libxkbcommon0_1.13.1-1_arm64.deb",
+   "sha256": "4a124636e1acaab46b288f4b659f3eb0107402037cdd97f75d631d7641a688e8",
+   "size": 136032,
+   "standalone": true,
+   "version": "1.13.1-1"
+  },
+  {
+   "name": "libxrandr2",
+   "path": "pool/main/libx/libxrandr/libxrandr2_1.5.4-1+b4_arm64.deb",
+   "sha256": "b2c5039ea618598a21a5280ee08c5e94deefbd04d61b746b73e87f99b6cef675",
+   "size": 35572,
+   "standalone": true,
+   "version": "2:1.5.4-1+b4"
+  },
+  {
+   "name": "libxrender1",
+   "path": "pool/main/libx/libxrender/libxrender1_0.9.13-1_arm64.deb",
+   "sha256": "e89d28896e6a224d45482358b7b475e23e9ab4eaa7ba09ce79b333d83ea2671e",
+   "size": 26808,
+   "standalone": true,
+   "version": "1:0.9.13-1"
+  }
+ ],
+ "snapshot": "20261208T000000Z",
+ "suite": "forky"
+}

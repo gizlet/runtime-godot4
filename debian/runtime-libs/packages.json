@@ -1,0 +1,21 @@
+{
+ "snapshot": "20261208T000000Z",
+ "suite": "forky",
+ "architecture": "arm64",
+ "required": false,
+ "packages": [],
+ "standalone": [
+  "libwayland-cursor0",
+  "libwayland-egl1",
+  "libxcursor1",
+  "libxext6",
+  "libxfixes3",
+  "libxi6",
+  "libxinerama1",
+  "libxkbcommon0",
+  "libxrandr2",
+  "libxrender1"
+ ],
+ "prefer": {},
+ "exclude": []
+}

@@ -1,0 +1,75 @@
+load("@gizlet_os//devops/bazel/debian:defs.bzl", "debian_rootfs")
+load(
+    "//bazel:runtime.bzl",
+    "engine_build",
+    "engine_runtime_sqfs",
+    "forky_sysroot",
+    "krun_vm_test",
+    "runtime1_fixture",
+)
+
+package(default_visibility = ["//visibility:public"])
+
+debian_rootfs(
+    name = "bookworm-root",
+    bootstrap_busybox = "@bookworm//:bootstrap/bin/busybox",
+    debs = "@bookworm//:debs",
+)
+
+forky_sysroot(
+    name = "forky-sysroot",
+    debs = "@forky_build//:debs",
+    out = "forky-sysroot.sqfs",
+    root = ":bookworm-root",
+    suite = "forky",
+)
+
+engine_build(
+    name = "godot4",
+    cpus = 4,
+    inputs = {
+        "@upstream//:godot-4.3-stable.tar.xz": "godot.tar.xz",
+    },
+    mem = 6144,
+    mnemonic = "Godot4",
+    out = "godot-4.3-aarch64.tar.gz",
+    root = ":forky-sysroot",
+    script = "build_godot4.sh",
+)
+
+engine_runtime_sqfs(
+    name = "runtime",
+    debs = "@forky_runtime_libs//:standalone_debs",
+    notices = {
+        "//:LICENSE": "runtime-godot4",
+    },
+    out = "runtime.sqfs",
+    payload = ":godot4",
+    root = ":forky-sysroot",
+    script = "package_godot4.sh",
+)
+
+runtime1_fixture(
+    name = "runtime1-fixture",
+    debs = "@forky_runtime1//:debs",
+    out = "runtime1-fixture.tar.gz",
+    root = ":forky-sysroot",
+)
+
+krun_vm_test(
+    name = "godot4_smoke_test",
+    cpus = 4,
+    data = [
+        ":runtime",
+        ":runtime1-fixture",
+    ],
+    guest_args = [
+        "$(rootpath :runtime)",
+        "$(rootpath :runtime1-fixture)",
+    ],
+    mem = 4096,
+    root = ":forky-sysroot",
+    size = "small",
+    src = "smoke_godot4.sh",
+    timeout = "moderate",
+)
