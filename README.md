@@ -7,6 +7,7 @@ Built reproducibly with **Bazel + `@gizlet_os`** inside a Debian `forky` (`20261
 ## Features & Layout
 
 - **Engine**: Godot `4.4.1-stable` ARM64 `template_release` with OpenGL ES 3 (`opengl3=yes`, `vulkan=no`), Wayland (`wayland=yes`), X11 (`x11=yes`), ALSA + PulseAudio sowrap (`alsa=yes`, `pulseaudio=yes`), udev joypad hotplug (`udev=yes`), 3D enabled, and lean fallback text server (`module_text_server_fb_enabled=yes`, `module_text_server_adv_enabled=no`). Uses PCK format v2 / GDScript tokenizer v100 and natively accepts Godot 4.2, 4.3, and 4.4 exported `.pck` packages.
+- **System fonts**: Godot loads `libfontconfig.so.1` dynamically through sowrap. Ports using `runtime-westonpack` inherit its library path and Fontconfig configuration, which includes the Runtime 1 fonts in `/data/device/runtime/1/share/fonts`. This enables system font lookup and fallback for missing glyphs, including Chinese. Headless ports can still start without Fontconfig. The runtime package revision is independent of the upstream engine version.
 - **PortMaster mount aliases**: `godot_4.3.squashfs`, `godot_4.2.squashfs`, `godot_4.4.squashfs`.
 - **Executable layout inside `runtime.sqfs`**:
   - Canonical binary: `godot_4.4`

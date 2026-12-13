@@ -128,6 +128,14 @@ check_ld_strict() {
 }
 
 check_ld_strict "$rootfs/godot_4.4"
+if ! grep -aFq 'libfontconfig.so.1' "$rootfs/godot_4.4"; then
+    echo "FAIL: missing optional Fontconfig loader in Godot export template" >&2
+    exit 1
+fi
+if [ -e "$rootfs/lib/libfontconfig.so.1" ]; then
+    echo "FAIL: Fontconfig is provided by the port environment" >&2
+    exit 1
+fi
 echo "godot_4.4 dynamic deps:"
 "$rt1/lib/ld-linux-aarch64.so.1" --inhibit-cache --library-path "$rt1/lib" --list "$rootfs/godot_4.4"
 

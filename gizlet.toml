@@ -1,6 +1,6 @@
 id = "io.gizlet.runtime-godot4"
 name = "Godot 4 Runtime"
-version = "4.4.1"
+version = "4.4.1.1"
 kind = "runtime"
 description = "Shared Godot 4.4.1 ARM64 runtime (GLES3, Wayland, X11, ALSA) for Gizlet OS PortMaster ports, compatible with Godot 4.2/4.3/4.4 PCK packages and linking Runtime 1 Mesa EGL/GLES, ALSA, udev, and glibc."
 color = "#478CBF"

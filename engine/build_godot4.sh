@@ -43,7 +43,7 @@ scons -j"$cpus" \
     udev=yes \
     dbus=no \
     speechd=no \
-    fontconfig=no \
+    fontconfig=yes \
     use_static_cpp=no \
     disable_3d=no \
     module_text_server_adv_enabled=no \
