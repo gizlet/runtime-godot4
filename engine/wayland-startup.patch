@@ -1,0 +1,19 @@
+Backport of godotengine/godot@ab205a78ce4e93689e96ab5f67c5e89ec59f6ac2
+Wayland: defer event thread initialization to late initialization
+
+--- a/platform/linuxbsd/wayland/wayland_thread.cpp
++++ b/platform/linuxbsd/wayland/wayland_thread.cpp
+@@ -3913,3 +3913 @@ Error WaylandThread::init() {
+-	events_thread.start(_poll_events_thread, &thread_data);
+-
+-	wl_registry = wl_display_get_registry(wl_display);
++	wl_registry = wl_display_get_registry(wl_display);
+@@ -3983,3 +3981,5 @@ Error WaylandThread::init() {
+-	cursor_set_shape(DisplayServer::CURSOR_ARROW);
+-
+-	initialized = true;
++	cursor_set_shape(DisplayServer::CURSOR_ARROW);
++
++	events_thread.start(_poll_events_thread, &thread_data);
++
++	initialized = true;

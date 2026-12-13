@@ -20,6 +20,7 @@ wayland-scanner -v || {
 export BUILD_NAME=gizlet
 
 cd /tmp/godot
+patch --batch --fuzz=0 -p1 < /in/wayland-startup.patch
 cpus=$(nproc 2>/dev/null || echo 4)
 echo "Building Godot 4.4.1-stable ARM64 template_release with $cpus jobs..."
 
