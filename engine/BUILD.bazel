@@ -28,6 +28,7 @@ engine_build(
     name = "godot4",
     cpus = 4,
     inputs = {
+        ":wayland-startup.patch": "wayland-startup.patch",
         "@upstream//:godot-4.4.1-stable.tar.xz": "godot.tar.xz",
     },
     mem = 6144,
