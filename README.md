@@ -1,8 +1,25 @@
 # gizlet/runtime-godot4
 
-Shared Godot 4.4.1 ARM64 Linux export template runtime (`io.gizlet.runtime-godot4`) for Gizlet OS PortMaster ports.
+Shared Godot 4.4.1 ARM64 Linux export template runtime (`io.gizlet.runtime-godot4`) for Gizlet OS — usable directly as a Schema 3 `runner` (via `bin/launch` and `runtime-westonpack`) or mounted as a shared runtime for legacy PortMaster ports.
 
 Built reproducibly with **Bazel + `@gizlet_os`** inside a Debian `forky` (`20261208T000000Z`) arm64 sysroot as a Gizlet Schema 3 `kind = "runtime"` package sharing Gizlet OS `Runtime 1` (`runtime = 1`).
+
+## Direct Runner Usage
+
+Godot 4 games can target `io.gizlet.runtime-godot4` directly in `gizlet.toml` without `runtime-pm`:
+
+```toml
+[[packages]]
+runner = "github.com/gizlet/runtime-godot4"
+entry = "game.pck"
+args = ["--gptk=controls.gptk"]
+```
+
+- **Entry binary**: `bin/launch` (static `aarch64-unknown-linux-musl` binary placed alongside `runtime.sqfs` inside the `.gzl`), declaring `runtimes = ["github.com/gizlet/runtime-westonpack"]`.
+- **Runner protocol**: `bin/launch run --dir=<dir> --entry=<relpath> --save=<save_dir> [-- [--gptk=<relpath>] [--no-weston] <godot_args...>]`. Runner options are accepted before `--` and as leading options after `--` (stopping at a second `--` or the first unrecognized flag).
+- **`--gptk=<relpath>`**: optionally spawns Runtime 1's `bin/gptokeyb2 godot_4.4 -c <file>` (resolving `<relpath>` inside `--dir`, or `GIZLET_APP_DIR` if separate, and preloading `lib/libinterpose.aarch64.so` on `gptokeyb2` only), forwarding `SIGTERM`/`SIGINT`/`SIGHUP` and cleanly terminating `gptokeyb2` when Godot exits.
+- **`--no-weston` / `--headless`**: skips `westonwrap.sh` and launches `godot_4.4` directly via Runtime 1. Otherwise `westonwrap.sh drm gl kiosk system` is used, with `WESTON_DISABLE_XWAYLAND=1` set automatically unless already configured or `--display-driver x11` is passed.
+- **Legacy PortMaster compatibility**: `mount_names` (`godot_4.3.squashfs`, `godot_4.2.squashfs`, `godot_4.4.squashfs`) and `runtime.sqfs` contents remain unchanged for `io.gizlet.runtime-pm` ports.
 
 ## Features & Layout
 
